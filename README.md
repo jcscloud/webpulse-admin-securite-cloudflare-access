@@ -1,0 +1,89 @@
+# Webpulse — Espace admin de contrôle de sécurité (Cloudflare Access + Pages Functions)
+
+🇫🇷 [Français](#-français) · 🇬🇧 [English](#-english)
+
+> Ce dépôt présente le travail réalisé, **sans le code source** (le site Webpulse reste privé).
+> This repository documents the work done, **without the source code** (the Webpulse site stays private).
+
+---
+
+## 🇫🇷 Français
+
+### Le problème
+Le site de mon agence web, Webpulse, était en ligne sans aucun moyen simple de :
+- vérifier sa sécurité (en-têtes HTTP, fichiers sensibles exposés, clés oubliées dans le code…) ;
+- voir si une page avait été modifiée sans mon accord ;
+- suivre les visites, sans cookie et sans bandeau de consentement.
+
+### Ce que j'ai construit
+Un **espace admin privé** sur le site (`/admin`), invisible pour les visiteurs (seul un petit lien « Admin » discret a été ajouté en bas de page, le reste du site est resté identique).
+
+**1. Accès protégé (Zero Trust)**
+- **Cloudflare Access** avec connexion par code envoyé par e-mail (One-time PIN) : une seule adresse autorisée.
+- Protection sur le domaine principal, sur le domaine `pages.dev` **et** sur toutes les versions d'aperçu.
+- **Vérification du jeton côté serveur** à chaque requête (JWT RS256 vérifié avec les clés publiques Cloudflare : signature, audience, émetteur, expiration, e-mail). Sans jeton valide → refus 403.
+- Pages admin en `noindex`, `no-store`, `X-Frame-Options: DENY`.
+- **Aucun mot de passe, clé ou e-mail dans le code** : tout est dans les variables secrètes Cloudflare.
+
+**2. Bouton « Scanner le site » (lecture seule)**
+L'adresse scannée est fixée côté serveur (impossible de scanner un autre site). Le scan contrôle :
+- disponibilité, temps de réponse, HTTPS et redirection HTTP → HTTPS ;
+- en-têtes de sécurité : CSP, HSTS, X-Content-Type-Options, Referrer-Policy, protection iframe ;
+- 18 fichiers sensibles (`.env`, `.git`, sauvegardes, configs), en évitant les fausses alertes des pages 404 qui répondent 200 ;
+- clés ou secrets visibles dans le HTML/JS (affichés masqués, jamais en entier) ;
+- scripts externes inconnus et contenu chargé en HTTP ;
+- pages modifiées depuis la dernière version validée (empreintes SHA-256 + bouton « Valider cette version »).
+
+**3. Résultat clair**
+Note **verte / orange / rouge**, puis chaque point expliqué simplement : *problème, risque, comment corriger*. Ce qui ne peut pas être vérifié est marqué « non vérifié », jamais « OK ».
+
+**4. Rapport par e-mail**
+Envoyé automatiquement à la fin de chaque scan (API Resend), destinataire fixé côté serveur, **limite de 5 scans par heure** (Cloudflare KV).
+
+**5. Visites du site**
+**Cloudflare Web Analytics** (sans cookie), lu côté serveur via l'API GraphQL avec un jeton en lecture seule : aujourd'hui / 7 jours / 30 jours, courbe, pages les plus vues, provenance (Google, TikTok, direct…), pays, mobile/ordinateur. Pas de chiffres inventés : « pas encore de données » tant qu'il n'y en a pas. La CSP n'autorise que le script de mesure, et la politique de confidentialité a été mise à jour.
+
+### Tests réalisés avant la mise en ligne
+- Visiteur non connecté refusé sur `/admin` et sur l'API, sur les deux domaines.
+- 11 tests du contrôle de jeton (jeton absent, falsifié, expiré, mauvaise audience, autre e-mail, algorithme « none »…) : tous refusés comme prévu.
+- Faux problème volontaire (fausse clé + script externe) → scan **rouge** ; problème retiré → **vert**.
+- E-mail de rapport reçu ; formulaire de devis toujours fonctionnel ; site identique sur mobile et ordinateur.
+- Premier scan en production : il a trouvé un vrai problème (pas de redirection HTTP → HTTPS), **corrigé** en activant « Always Use HTTPS ».
+
+### Captures
+| Accès refusé sans connexion | Faux problème détecté | Corrigé |
+|---|---|---|
+| ![](captures/1-acces-refuse-code-email.jpg) | ![](captures/2-faux-probleme-detecte-rouge.jpg) | ![](captures/3-corrige-vert.jpg) |
+
+| Rapport envoyé par e-mail | Tableau de bord complet (**données de test**, pas de vraies visites) |
+|---|---|
+| ![](captures/4-rapport-email-envoye.jpg) | ![](captures/5-tableau-de-bord-donnees-de-test.jpg) |
+
+### Technologies
+Cloudflare Pages Functions · Cloudflare Access (Zero Trust) · JWT / Web Crypto API · Cloudflare KV · Cloudflare Web Analytics (GraphQL) · Resend · Content-Security-Policy · Wrangler
+
+> Ce contrôle est automatique et en lecture seule. Il ne remplace pas un audit de sécurité complet.
+
+---
+
+## 🇬🇧 English
+
+### The problem
+My web agency's site, Webpulse, was live with no simple way to check its security, detect unapproved page changes, or follow visits without cookies.
+
+### What I built
+A **private admin area** (`/admin`) added without changing the public site (only a discreet "Admin" footer link).
+
+- **Access control (Zero Trust):** Cloudflare Access with e-mailed one-time PIN, one allowed address, on the main domain, `pages.dev` and every preview deployment. **Server-side JWT verification** on every request (RS256, audience, issuer, expiry, e-mail). Admin pages are `noindex` / `no-store`. **No password, key or e-mail in the code**: everything lives in Cloudflare secrets.
+- **"Scan the site" button (read-only):** target fixed server-side; checks uptime, response time, HTTPS and HTTP→HTTPS redirect, security headers (CSP, HSTS, nosniff, Referrer-Policy, frame protection), 18 sensitive files with soft-404 detection, exposed secrets (masked), unknown external scripts, mixed content, and page changes since the last approved version (SHA-256 fingerprints).
+- **Clear report:** green / orange / red grade, each item explained as *problem, risk, fix*; unverifiable checks shown as "not verified", never "OK".
+- **E-mail report** after each scan (Resend API), fixed recipient, **rate limit of 5 scans per hour** (Cloudflare KV).
+- **Visits:** cookie-less Cloudflare Web Analytics read server-side through the GraphQL API with a read-only token (today / 7 / 30 days, chart, top pages, referrers, countries, devices). No invented numbers. CSP updated for the beacon only; privacy policy updated.
+
+### Tests before going live
+Unauthenticated access refused on both domains · 11 JWT tests (missing, forged, expired, wrong audience, other e-mail, `alg: none`…) all rejected · deliberate fake issue → red, fixed → green · e-mail received · quote form still working · site identical on mobile and desktop · first production scan found a real issue (no HTTP→HTTPS redirect), **fixed**.
+
+### Stack
+Cloudflare Pages Functions · Cloudflare Access · JWT / Web Crypto API · Cloudflare KV · Cloudflare Web Analytics (GraphQL) · Resend · CSP · Wrangler
+
+> Automated, read-only check. It does not replace a full security audit.
