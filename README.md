@@ -59,6 +59,22 @@ Envoyé automatiquement à la fin de chaque scan (API Resend), destinataire fix�
 |---|---|
 | ![](captures/4-rapport-email-envoye.jpg) | ![](captures/5-tableau-de-bord-donnees-de-test.jpg) |
 
+### Mise à jour du 29/12/2026 — en production
+- **Scan vert sur webpulse3d.com** : 14 points OK, 0 problème. Le rapport arrive par e-mail (Resend).
+- **Faux positif corrigé** : depuis le site lui-même, Cloudflare ne montre pas sa propre redirection HTTP → HTTPS (requête interne à la zone). Le scan la vérifie maintenant depuis l'extérieur, comme un vrai visiteur. Si ce contrôle ne répond pas, le point est marqué « non vérifié », jamais « OK ».
+- **Envoi e-mail plus robuste** : nettoyage automatique de la clé (espaces ou retour à la ligne collés par erreur) et message d'erreur détaillé.
+- **Netteté mobile (audit graphique)** :
+  - backing store des canvas WebGL adapté au `devicePixelRatio` : jusqu'à 3 sur la page d'accueil, avec un garde-fou qui redescend à 2 si le téléphone peine (temps d'image > 24 ms) ;
+  - les scènes 3D des sites d'exemple passent de 1,25–1,5 à 2 ;
+  - mot en particules : dispersion proportionnelle à la taille du mot, grains plus fins et plus denses, bord des grains plus net (*coverage alpha*) ;
+  - rendu ordinateur inchangé.
+
+| Production : vert + e-mail envoyé | Netteté du mot en particules (iPhone, DPR 3) |
+|---|---|
+| ![](captures/6-production-vert-email-envoye.jpg) | ![](captures/7-nettete-mobile-mot-particules-avant-apres.jpg) |
+
+![Scènes 3D avant / après](captures/8-nettete-mobile-scenes-3d-avant-apres.jpg)
+
 ### Technologies
 Cloudflare Pages Functions · Cloudflare Access (Zero Trust) · JWT / Web Crypto API · Cloudflare KV · Cloudflare Web Analytics (GraphQL) · Resend · Content-Security-Policy · Wrangler
 
@@ -82,6 +98,15 @@ A **private admin area** (`/admin`) added without changing the public site (only
 
 ### Tests before going live
 Unauthenticated access refused on both domains · 11 JWT tests (missing, forged, expired, wrong audience, other e-mail, `alg: none`…) all rejected · deliberate fake issue → red, fixed → green · e-mail received · quote form still working · site identical on mobile and desktop · first production scan found a real issue (no HTTP→HTTPS redirect), **fixed**.
+
+### Update — 29 Dec 2026 (production)
+- **Green scan on webpulse3d.com** (14 OK, 0 issues), e-mail report delivered through Resend.
+- **False positive fixed**: Cloudflare hides its own HTTP→HTTPS redirect from same-zone subrequests, so the scan now checks it from outside, like a real visitor. If that check fails, the item is reported as "not verified", never "OK".
+- **Mobile sharpness audit**:
+  - WebGL backing store matched to `devicePixelRatio` (up to 3 on the home page, with a frame-time guard that drops to 2);
+  - example-site 3D scenes raised from 1.25–1.5 to 2;
+  - particle text: dispersion scaled to the word size, finer and denser sprites, sharper alpha coverage;
+  - desktop rendering unchanged.
 
 ### Stack
 Cloudflare Pages Functions · Cloudflare Access · JWT / Web Crypto API · Cloudflare KV · Cloudflare Web Analytics (GraphQL) · Resend · CSP · Wrangler
