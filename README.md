@@ -75,6 +75,17 @@ Envoyé automatiquement à la fin de chaque scan (API Resend), destinataire fix�
 
 ![Scènes 3D avant / après](captures/8-nettete-mobile-scenes-3d-avant-apres.jpg)
 
+### Mise à jour du 30/12/2026 — scripts sécurisés
+- **Plus aucun script écrit directement dans les pages** : les 11 pages du site (accueil, 9 sites d'exemple, VigieSécurity) chargent maintenant leurs scripts depuis des fichiers `.js` séparés, nommés d'après leur empreinte (cache toujours à jour).
+- **CSP renforcée** : `'unsafe-inline'` retiré de `script-src`. Un script injecté dans une page par un pirate ne peut plus s'exécuter. Le seul bloc encore intégré (l'*import map* de three.js) est autorisé par son empreinte SHA-256.
+- Les deux attributs `onclick` / `onerror` restants ont été remplacés par des écouteurs d'événements.
+- **Tests avant mise en ligne**, avec la CSP réellement appliquée : 0 violation, 0 erreur JavaScript, sur ordinateur et 3 tailles de téléphone (360, 390, 430 px, DPR 3), affichage identique à avant.
+- **Résultat** : le scan ne donne plus aucun conseil sur les en-têtes de sécurité.
+
+| Scan après la sécurisation des scripts |
+|---|
+| ![](captures/9-scripts-securises-scan-vert.jpg) |
+
 ### Technologies
 Cloudflare Pages Functions · Cloudflare Access (Zero Trust) · JWT / Web Crypto API · Cloudflare KV · Cloudflare Web Analytics (GraphQL) · Resend · Content-Security-Policy · Wrangler
 
@@ -107,6 +118,11 @@ Unauthenticated access refused on both domains · 11 JWT tests (missing, forged,
   - example-site 3D scenes raised from 1.25–1.5 to 2;
   - particle text: dispersion scaled to the word size, finer and denser sprites, sharper alpha coverage;
   - desktop rendering unchanged.
+
+### Update — 30 Dec 2026 (scripts hardened)
+- **No more inline scripts**: all 11 pages now load their scripts from separate, content-hashed `.js` files.
+- **Stricter CSP**: `'unsafe-inline'` removed from `script-src`; the only remaining inline block (the three.js import map) is allowed by its SHA-256 hash. The last inline `onclick` / `onerror` handlers became event listeners.
+- **Tested with the CSP enforced**: 0 violations, 0 JavaScript errors on desktop and 3 phone sizes, rendering unchanged. The scan no longer reports any security-header advice.
 
 ### Stack
 Cloudflare Pages Functions · Cloudflare Access · JWT / Web Crypto API · Cloudflare KV · Cloudflare Web Analytics (GraphQL) · Resend · CSP · Wrangler
