@@ -9,6 +9,19 @@
 
 ## 🇫🇷 Français
 
+### En résumé : 7 protections construites moi-même
+En plus d'une dizaine d'outils Cloudflare que j'ai activés et réglés (HTTPS forcé, HSTS, DNSSEC, SPF/DMARC, connexion par code, coffre à secrets), j'ai **construit moi-même** 7 protections :
+
+1. **Vigie, un robot de surveillance** (Cloudflare Worker) : pièges (`/.env`, `/wp-login.php`…), leurres, détection des robots qui testent des mots de passe ou passent le site au crible. Il est en mode observation avant de passer en blocage réel.
+2. **Un scan de sécurité en un clic** : 14 contrôles, avec un rapport vert / orange / rouge qui explique chaque point (problème, risque, correction).
+3. **Une alerte « page modifiée »** : une empreinte SHA-256 de chaque page validée, et une alerte si une page change sans mon accord.
+4. **Un rapport de scan par e-mail** (Resend), limité à 5 scans par heure (Cloudflare KV).
+5. **Un gardien pour le formulaire de devis** (fonction côté serveur) : champ piège, refus des envois trop rapides, limite par personne (empreinte chiffrée, sans stocker d'adresse IP), refus des requêtes venant d'un autre site.
+6. **La vérification d'identité de l'admin** à chaque requête : signature, audience, émetteur, expiration et adresse e-mail du jeton.
+7. **Une politique de contenu (CSP) stricte** : scripts sortis des 11 pages pour interdire tout script inconnu.
+
+Contact : contact.webpulselocal@gmail.com
+
 ### Le problème
 Le site de mon agence web, Webpulse, était en ligne sans aucun moyen simple de :
 - vérifier sa sécurité (en-têtes HTTP, fichiers sensibles exposés, clés oubliées dans le code…) ;
@@ -103,6 +116,18 @@ Cloudflare Pages Functions · Cloudflare Access (Zero Trust) · JWT / Web Crypto
 ---
 
 ## 🇬🇧 English
+
+### Summary: 7 protections I built myself
+On top of about ten Cloudflare features I enabled and configured, I **built** 7 protections:
+1. **Vigie**, a monitoring Worker (traps, decoys, password-spraying and scan detection), currently in observation mode.
+2. **One-click security scan**: 14 checks, plain-language report.
+3. **Page-change alert** using SHA-256 fingerprints.
+4. **E-mail scan report** (Resend), rate-limited to 5 scans/hour (KV).
+5. **Server-side quote-form guard**: honeypot, timing check, per-visitor rate limit (hashed, no IP stored), origin check.
+6. **Server-side JWT verification** on every admin request.
+7. **Strict CSP**: inline scripts removed from all 11 pages.
+
+Contact: contact.webpulselocal@gmail.com
 
 ### The problem
 My web agency's site, Webpulse, was live with no simple way to check its security, detect unapproved page changes, or follow visits without cookies.
