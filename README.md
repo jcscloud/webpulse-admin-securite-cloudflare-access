@@ -87,7 +87,7 @@ Envoyé automatiquement à la fin de chaque scan (API Resend), destinataire fix�
 | ![](captures/9-scripts-securises-scan-vert.jpg) |
 
 ### Mise à jour du 31/12/2026 — protection des e-mails et du domaine
-- **SPF** : ajout de `v=spf1 -all` sur webpulse3d.com. Le domaine n'envoie aucun e-mail depuis sa racine : personne ne peut plus se faire passer pour lui.
+- **SPF** : ajout de `v=spf1 -all` sur webpulse3d.com. Le domaine n'envoie aucun e-mail depuis sa racine : se faire passer pour lui devient beaucoup plus difficile.
 - **DMARC** : passage de `p=none` à `p=quarantine`. Un faux e-mail au nom du domaine part en spam. Les vrais e-mails (devis, rapports) restent valides grâce à la signature DKIM de Resend.
 - **DNSSEC** : activé. Les réponses DNS sont signées, ce qui empêche de rediriger les visiteurs vers un faux site.
 - **Robot de sécurité (Worker)** : vérifié en mode « Fail open » (si sa limite est atteinte, le site reste ouvert) et images exclues de sa route.
@@ -134,7 +134,7 @@ Unauthenticated access refused on both domains · 11 JWT tests (missing, forged,
 - **Tested with the CSP enforced**: 0 violations, 0 JavaScript errors on desktop and 3 phone sizes, rendering unchanged. The scan no longer reports any security-header advice.
 
 ### Update — 31 Dec 2026 (e-mail and domain protection)
-- **SPF** `v=spf1 -all` added: the root domain sends no mail, so it can't be spoofed.
+- **SPF** `v=spf1 -all` added: the root domain sends no mail, so it is much harder to spoof.
 - **DMARC** raised from `p=none` to `p=quarantine`; real mail still passes through Resend's DKIM signature.
 - **DNSSEC** enabled: signed DNS answers.
 - **Security Worker** confirmed in *fail open* mode, with images excluded from its route.
